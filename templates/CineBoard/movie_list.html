@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CineBoard</title>
+</head>
+<body>
+    <h1>Список фильмов</h1>
+
+    <!-- поиск -->
+    <form method="get">
+        <input type="text" name="q" value="{{ current_q }}" placeholder="Поиск фильма...">
+        <button type="submit">Найти</button>
+    </form>
+
+    <!-- жанры -->
+    <div>
+        <a href="{% url 'movie_list' %}">Все</a>
+        {% for genre in genres %}
+            <a href="{% url 'genre_movies' genre.pk %}">{{ genre.name }}</a>
+        {% endfor %}
+    </div>
+
+    <hr>
+
+    <!-- список фильмов -->
+    {% for movie in movies %}
+        <div>
+            <h2>{{ movie.title }}</h2>
+            <p>Год: {{ movie.release_year }}</p>
+            <p>Режиссёр: {{ movie.director }}</p>
+            <p>Страна: {{ movie.country }}</p>
+            <p>Длительность: {{ movie.duration }} мин</p>
+            <p>Рейтинг: {{ movie.rating }}/10</p>
+            <p>Язык: {{ movie.language }}</p>
+            <p>Бюджет: {{ movie.budget }}</p>
+            <p>Сборы: {{ movie.box_office }}</p>
+            <p>Жанры:
+                {% for genre in movie.genres.all %}
+                    <a href="{% url 'genre_movies' genre.pk %}">{{ genre.name }}</a>
+                {% endfor %}
+            </p>
+            <p>{{ movie.description }}</p>
+            {% if movie.photo %}
+                <img src="{{ movie.photo.url }}" width="200">
+            {% endif %}
+            <a href="{% url 'movie_detail' movie.pk %}">Подробнее</a>
+        </div>
+        <hr>
+    {% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ movie.title }}</title>
+</head>
+<body>
+
+    <a href="{% url 'movie_list' %}">← Назад</a>
+
+    <h1>{{ movie.title }}</h1>
+    <p>Год: {{ movie.release_year }}</p>
+    <p>Режиссёр: {{ movie.director }}</p>
+    <p>Страна: {{ movie.country }}</p>
+    <p>Длительность: {{ movie.duration }} мин</p>
+    <p>Рейтинг: {{ movie.rating }}/10</p>
+    <p>Язык: {{ movie.language }}</p>
+    <p>Бюджет: {{ movie.budget }}</p>
+    <p>Сборы: {{ movie.box_office }}</p>
+    <p>Жанры:
+        {% for genre in movie.genres.all %}
+            <a href="{% url 'genre_movies' genre.pk %}">{{ genre.name }}</a>
+        {% endfor %}
+    </p>
+    <p>{{ movie.description }}</p>
+    {% if movie.photo %}
+        <img src="{{ movie.photo.url }}" width="300">
+    {% endif %}
+
+    <!-- редактировать -->
+    {% if user.is_authenticated %}
+        <a href="{% url 'movie_update' movie.pk %}">Редактировать</a>
+        <a href="{% url 'movie_delete' movie.pk %}">Удалить</a>
+    {% endif %}
+
+    <hr>
+
+    <!-- комменты -->
+    <h3>Комментарии</h3>
+
+    {% for comment in comments %}
+        <div>
+            <b>{{ comment.author }}</b> — {{ comment.created_at }}
+            <p>{{ comment.text }}</p>
+        </div>
+        <hr>
+    {% empty %}
+        <p>Комментариев пока нет</p>
+    {% endfor %}
+
+    <!-- форма коммента -->
+    {% if user.is_authenticated %}
+        <h4>Оставить комментарий</h4>
+        <form method="post" action="{% url 'comment_create' movie.pk %}">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit">Отправить</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Войдите</a> чтобы оставить комментарий</p>
+    {% endif %}
+
+</body>
+</html>
